@@ -1,6 +1,9 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { calculators } from './data/calculators';
+import { partnerIds } from './data/partners';
+import { topicIds } from './data/topics';
 
 const articles = defineCollection({
   loader: glob({ pattern: '**/*.md', base: '../content/articles' }),
@@ -22,4 +25,19 @@ const articles = defineCollection({
   }),
 });
 
-export const collections = { articles };
+const guides = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: '../content/guides' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    topic: z.enum(topicIds),
+    /** The day you last checked the facts. Shown to readers. */
+    checked: z.coerce.date(),
+    calculator: z.enum(calculators.map((c) => c.id) as [string, ...string[]]).optional(),
+    partners: z.array(z.enum(partnerIds)).default([]),
+    sources: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { articles, guides };

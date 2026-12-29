@@ -1,0 +1,53 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../config/site';
+import { hasPaidLinks, partners } from '../data/partners';
+const ads = Boolean(site.adsense.client);
+const paid = Object.values(partners).filter((p) => p.affiliateUrl);
+---
+
+<Layout
+  title="How this site makes money"
+  description="Which links and ads pay Fingriffin, how they are labelled, and what they cannot influence."
+>
+  <section class="list-hero">
+    <div class="container-narrow"><h1>How this site makes money</h1></div>
+  </section>
+  <div class="container-narrow prose page-text">
+    <p>Reading Fingriffin is free. There are two ways the site can earn, and this page shows which are switched on today.</p>
+
+    <h2>Paid links</h2>
+    {hasPaidLinks ? (
+      <p>
+        On. Fingriffin may earn a commission when you use a link marked “Paid link” and go on to apply
+        for or buy something. You do not pay extra. The companies are {paid.map((p) => p.name).join(', ')}.
+      </p>
+    ) : (
+      <p>
+        Off. Fingriffin links to services such as Policybazaar and BankBazaar and earns nothing from
+        them today. If that changes, each paid link will be marked “Paid link” beside it.
+      </p>
+    )}
+
+    <h2>Advertising</h2>
+    {ads ? (
+      <p>On. Google places the ads, and each is labelled “Advertisement”. Fingriffin does not choose or endorse the individual advertisers.</p>
+    ) : (
+      <p>Off. If ads are added, each will be labelled “Advertisement”.</p>
+    )}
+
+    <h2>What money does not change</h2>
+    <ul>
+      <li>No company pays to be included in a guide, or sees one before it is published.</li>
+      <li>Guides say when a product is a poor choice, even if a link on the page could earn from it.</li>
+      <li>Fingriffin does not publish stock tips or recommend particular shares or funds.</li>
+    </ul>
+
+    <h2>Before you act</h2>
+    <p>
+      Guides, essays and calculators are general education. They are not financial, insurance, tax or
+      legal advice. Prices and rules change, so check them with the company or the regulator before
+      you sign anything.
+    </p>
+  </div>
+</Layout>

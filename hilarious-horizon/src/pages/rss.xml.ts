@@ -10,7 +10,7 @@ const escapeXml = (str: string) =>
     .replace(/'/g, '&apos;');
 
 export const GET: APIRoute = async ({ site }) => {
-  const baseUrl = (site?.toString() ?? 'https://fingriffin.com').replace(/\/$/, '');
+  const baseUrl = (site?.toString() ?? 'https://www.fingriffin.com').replace(/\/$/, '');
   const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
     (a, b) => b.data.date.getTime() - a.data.date.getTime()
   );
@@ -19,8 +19,8 @@ export const GET: APIRoute = async ({ site }) => {
     .map(
       (article) => `    <item>
       <title>${escapeXml(article.data.title)}</title>
-      <link>${baseUrl}/articles/${article.id}</link>
-      <guid>${baseUrl}/articles/${article.id}</guid>
+      <link>${baseUrl}/articles/${article.id}/</link>
+      <guid>${baseUrl}/articles/${article.id}/</guid>
       <pubDate>${article.data.date.toUTCString()}</pubDate>
       <category>${escapeXml(article.data.category)}</category>
       <description>${escapeXml(article.data.description)}</description>
@@ -35,7 +35,7 @@ export const GET: APIRoute = async ({ site }) => {
     <description>Practical lessons on investing, entrepreneurship, and financial decision-making.</description>
     <link>${baseUrl}</link>
     <atom:link href="${baseUrl}/rss.xml" rel="self" type="application/rss+xml"/>
-    <language>en-us</language>
+    <language>en-in</language>
 ${items}
   </channel>
 </rss>`;

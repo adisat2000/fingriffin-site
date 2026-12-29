@@ -1,0 +1,114 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { topicIds, topics } from '../../data/topics';
+
+const guides = await getCollection('guides', ({ data }) => !data.draft);
+const groups = topicIds
+  .map((id) => ({
+    id,
+    ...topics[id],
+    guides: guides.filter((g) => g.data.topic === id).sort((a, b) => a.data.title.localeCompare(b.data.title)),
+  }))
+  .filter((g) => g.guides.length > 0);
+---
+
+<Layout
+  title="Guides"
+  description="Plain guides to insurance, loans and credit cards, saving, ESOPs and business cash flow in India, with worked examples."
+>
+  <section class="list-hero">
+    <div class="container">
+      <h1>Guides</h1>
+      <p class="lead">
+        Reference pieces on everyday money decisions in India. Each has a worked example and the date
+        its facts were last checked.
+      </p>
+      <div class="search">
+        <label for="guide-search">Search the guides</label>
+        <input type="search" id="guide-search" class="field-input" autocomplete="off" />
+      </div>
+    </div>
+  </section>
+
+  <div class="container list-body">
+    {groups.map((g) => (
+      <section class="topic" id={g.id}>
+        <div>
+          <h2>{g.name}</h2>
+          <p>{g.blurb}</p>
+        </div>
+        <ul class="link-list">
+          {g.guides.map((guide) => (
+            <li data-search={`${guide.data.title} ${guide.data.description} ${g.name} ${guide.body}`.toLowerCase()}>
+              <h3><a href={`/guides/${guide.id}/`}>{guide.data.title}</a></h3>
+              <p>{guide.data.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p id="none" role="status"></p>
+  </div>
+</Layout>
+
+<style>
+  .search {
+    margin-top: 1.75rem;
+    max-width: 24rem;
+  }
+
+  .search label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .topic {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+    gap: 1rem 3rem;
+    padding-block: 2.25rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .topic[hidden] {
+    display: none;
+  }
+
+  .topic h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .topic > div p {
+    margin-top: 0.5rem;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 760px) {
+    .topic {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  const input = document.getElementById('guide-search') as HTMLInputElement;
+  const none = document.getElementById('none')!;
+  const topics = [...document.querySelectorAll<HTMLElement>('.topic')];
+  input.addEventListener('input', () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const topic of topics) {
+      let here = 0;
+      for (const li of topic.querySelectorAll<HTMLElement>('li')) {
+        li.hidden = !words.every((w) => li.dataset.search!.includes(w));
+        if (!li.hidden) here++;
+      }
+      topic.hidden = here === 0;
+      shown += here;
+    }
+    none.textContent = shown ? '' : `No guides mention “${input.value.trim()}”. Try a shorter word, such as “loan”.`;
+  });
+</script>

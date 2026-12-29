@@ -1,0 +1,88 @@
+---
+import { partners, type Partner, type PartnerId } from '../data/partners';
+interface Props {
+  ids: PartnerId[];
+}
+const list: Partner[] = Astro.props.ids.map((id) => partners[id]);
+const paid = list.some((p) => p.affiliateUrl);
+---
+
+{list.length > 0 && (
+  <aside class="partners" aria-labelledby="partners-heading">
+    <h2 id="partners-heading">Compare before you buy</h2>
+    <p class="partners-note">
+      {paid
+        ? 'Fingriffin may earn a commission from links marked “Paid link”, at no extra cost to you.'
+        : 'Fingriffin is not paid for these links.'}
+      {' '}<a href="/disclosure/">How this site makes money</a>
+    </p>
+    <ul>
+      {list.map((p) => (
+        <li>
+          <div>
+            <a
+              href={p.affiliateUrl || p.url}
+              target="_blank"
+              rel={p.affiliateUrl ? 'sponsored nofollow noopener' : 'noopener'}
+            >{p.name}</a>
+            {p.affiliateUrl && <span class="tag tag-muted">Paid link</span>}
+          </div>
+          <p>{`${p.use} ${p.paidBy}`}</p>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}
+
+<style>
+  .partners {
+    margin-top: 3rem;
+    padding: 1.5rem;
+    max-width: var(--measure);
+    background-color: var(--bg-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+  }
+
+  .partners-note {
+    margin-top: 0.4rem;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  ul {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+
+  li {
+    padding-block: 0.85rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  li:last-child {
+    padding-bottom: 0;
+  }
+
+  li div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  li div a {
+    font-weight: 600;
+  }
+
+  li p {
+    margin-top: 0.2rem;
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+</style>

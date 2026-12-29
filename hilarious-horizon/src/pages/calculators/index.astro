@@ -1,0 +1,29 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { calculators } from '../../data/calculators';
+---
+
+<Layout
+  title="Calculators"
+  description="Free calculators for EMIs and prepayment, SIPs after fees and inflation, credit card minimum dues, term insurance cover and business runway."
+>
+  <section class="list-hero">
+    <div class="container">
+      <h1>Calculators</h1>
+      <p class="lead">
+        Each one answers a single question and shows its assumptions. The numbers you type stay in
+        your browser.
+      </p>
+    </div>
+  </section>
+  <div class="container list-body">
+    <ul class="link-list">
+      {calculators.map((c) => (
+        <li>
+          <h2><a href={`/calculators/${c.id}/`}>{c.question}</a></h2>
+          <p>{c.description}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Layout>

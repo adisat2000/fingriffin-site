@@ -1,0 +1,224 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import CalculatorResult from '../../components/CalculatorResult.astro';
+import PartnerLinks from '../../components/PartnerLinks.astro';
+import { calculators } from '../../data/calculators';
+
+export function getStaticPaths() {
+  return calculators.map((c) => ({ params: { id: c.id } }));
+}
+
+const calc = calculators.find((c) => c.id === Astro.params.id)!;
+const start = calc.compute(Object.fromEntries(calc.fields.map((f) => [f.id, f.value])));
+const guide = (await getCollection('guides', ({ data }) => !data.draft)).find((g) => g.id === calc.guide);
+---
+
+<Layout
+  title={calc.title}
+  description={calc.description}
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: calc.title,
+    description: calc.description,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' },
+  }}
+>
+  <section class="list-hero">
+    <div class="container">
+      <a href="/calculators/" class="back">All calculators</a>
+      <h1>{calc.title}</h1>
+      <p class="lead">{calc.description}</p>
+    </div>
+  </section>
+
+  <div class="container calc" data-calculator={calc.id}>
+    <form class="fields" novalidate>
+      {calc.fields.map((f) => (
+        <div class="field">
+          <label for={`f-${f.id}`}>{f.label}</label>
+          <div class="input">
+            {f.unit === '₹' && <span aria-hidden="true">₹</span>}
+            <input
+              type="number"
+              inputmode="decimal"
+              id={`f-${f.id}`}
+              name={f.id}
+              value={f.value}
+              min={f.min}
+              max={f.max}
+              step="any"
+              class="tabular"
+              aria-describedby={`h-${f.id}`}
+            />
+            {f.unit !== '₹' && <span aria-hidden="true">{f.unit}</span>}
+          </div>
+          <span class="field-hint" id={`h-${f.id}`} data-hint={f.hint ?? ''}>{f.hint ?? ''}</span>
+        </div>
+      ))}
+    </form>
+    <CalculatorResult result={start} />
+  </div>
+
+  <div class="container after">
+    <section class="assumptions">
+      <h2>What this assumes</h2>
+      <ul>
+        {calc.assumptions.map((a) => <li>{a}</li>)}
+      </ul>
+      {guide && (
+        <p>
+          Read the guide: <a href={`/guides/${guide.id}/`}>{guide.data.title}</a>
+        </p>
+      )}
+    </section>
+    <PartnerLinks ids={calc.partners} />
+    <AdSlot position="calculatorEnd" />
+  </div>
+</Layout>
+
+<style>
+  .calc {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 2rem clamp(2rem, 1rem + 3vw, 4rem);
+    align-items: start;
+  }
+
+  .fields {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .input {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 0.9rem;
+    color: var(--ink-muted);
+    background-color: var(--bg-card);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .input:focus-within {
+    outline: 2px solid var(--accent);
+    border-color: var(--accent);
+  }
+
+  .input:has([aria-invalid='true']) {
+    border-color: var(--error);
+  }
+
+  .input input {
+    flex: 1;
+    min-width: 0;
+    min-block-size: 2.875rem;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.0625rem;
+    appearance: textfield;
+  }
+
+  .input input::-webkit-inner-spin-button {
+    display: none;
+  }
+
+  .field-hint[data-error] {
+    color: var(--error);
+  }
+
+  .after {
+    padding-block: 3rem 1rem;
+  }
+
+  .assumptions h2 {
+    font-size: var(--text-xl);
+  }
+
+  .assumptions {
+    max-width: var(--measure);
+    color: var(--ink-secondary);
+  }
+
+  .assumptions ul {
+    margin: 0.75rem 0 1.25rem;
+    padding-inline-start: 1.2rem;
+  }
+
+  @media (max-width: 760px) {
+    .calc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  import { calculators, rupees, short } from '../../data/calculators';
+
+  const root = document.querySelector<HTMLElement>('[data-calculator]')!;
+  const calc = calculators.find((c) => c.id === root.dataset.calculator)!;
+  const form = root.querySelector('form')!;
+  const get = (key: string) => root.querySelector<HTMLElement>(`[data-${key}]`)!;
+  const make = (tag: string, className: string, text = '') => {
+    const el = document.createElement(tag);
+    el.className = className;
+    el.textContent = text;
+    return el;
+  };
+
+  const update = () => {
+    const values: Record<string, number> = {};
+    let ok = true;
+    for (const f of calc.fields) {
+      const input = form.elements.namedItem(f.id) as HTMLInputElement;
+      const hint = document.getElementById(`h-${f.id}`)!;
+      const n = input.valueAsNumber;
+      const whole = f.unit !== 'years' || Number.isInteger(n);
+      const valid = Number.isFinite(n) && n >= f.min && n <= f.max && whole;
+      const show = (x: number) => (f.unit === '₹' ? rupees(x) : `${x}${f.unit === '%' ? '%' : ''}`);
+      input.setAttribute('aria-invalid', String(!valid));
+      hint.toggleAttribute('data-error', !valid);
+      hint.textContent = valid
+        ? [f.unit === '₹' && n >= 1e5 ? short(n) : '', hint.dataset.hint].filter(Boolean).join('. ')
+        : `Enter a ${f.unit === 'years' ? 'whole number' : 'number'} from ${show(f.min)} to ${show(f.max)}.`;
+      values[f.id] = n;
+      ok &&= valid;
+    }
+    if (!ok) return;
+
+    const r = calc.compute(values);
+    get('label').textContent = r.label;
+    get('value').textContent = r.value;
+    get('sentence').textContent = r.sentence;
+    const top = Math.max(...r.bars.map((b) => b.amount), 1);
+    get('bars').replaceChildren(
+      ...r.bars.map((b) => {
+        const li = document.createElement('li');
+        const fill = make('span', 'bar');
+        fill.style.setProperty('--w', `${(b.amount / top) * 100}%`);
+        li.append(make('span', 'bar-label', b.label), make('span', 'bar-text tabular', b.text), fill);
+        return li;
+      })
+    );
+    get('rows').replaceChildren(
+      ...r.rows.map((row) => {
+        const div = document.createElement('div');
+        div.append(make('dt', '', row.label), make('dd', 'tabular', row.text));
+        return div;
+      })
+    );
+  };
+
+  form.addEventListener('input', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  update();
+</script>

@@ -1,4 +1,6 @@
 ---
+import { site } from '../config/site';
+
 interface Props {
   idPrefix?: string;
   compact?: boolean;
@@ -11,7 +13,22 @@ const errorId = `${idPrefix}-error`;
 const statusId = `${idPrefix}-status`;
 ---
 
-<form class={`newsletter-form ${compact ? 'is-compact' : ''}`} data-newsletter-form novalidate>
+{!site.newsletter.action && (
+  <p class="rss-only">
+    Email signup is not open yet. You can follow new essays in any feed reader with the
+    <a href="/rss.xml">RSS feed</a>.
+  </p>
+)}
+
+{site.newsletter.action && (
+<form
+  class={`newsletter-form ${compact ? 'is-compact' : ''}`}
+  data-newsletter-form
+  novalidate
+  action={site.newsletter.action}
+  method="post"
+  target="_blank"
+>
   <div class="field newsletter-field">
     <label for={inputId}>Email address</label>
     <span id={hintId} class="field-hint">Occasional essays only — no spam, no market alerts.</span>
@@ -39,6 +56,7 @@ const statusId = `${idPrefix}-status`;
   </div>
   <p id={statusId} class="newsletter-status" role="status" aria-live="polite" hidden></p>
 </form>
+)}
 
 <style>
   .newsletter-form {
@@ -190,29 +208,21 @@ const statusId = `${idPrefix}-status`;
     });
 
     form.addEventListener('submit', (e) => {
-      e.preventDefault();
       dirty.touched = true;
       dirty.blurred = true;
       dirty.submitted = true;
 
       if (!input.validity.valid) {
+        e.preventDefault();
         updateState(false);
         announced.add(input);
         input.focus();
         return;
       }
 
-      const email = input.value.trim();
+      // The provider's own page opens in a new tab to confirm the address.
       status.hidden = false;
-      status.textContent = `Thanks — ${email} is noted for this local preview. Connect a provider like Buttondown or Substack in NewsletterForm.astro when you launch to collect live signups.`;
-      form.reset();
-      dirty.touched = false;
-      dirty.blurred = false;
-      dirty.submitted = false;
-      field?.classList.remove('has-error');
-      input.classList.remove('user-invalid-fallback', 'user-valid-fallback');
-      input.setAttribute('aria-invalid', 'false');
-      linkError(input, false);
+      status.textContent = 'Finish subscribing in the tab that just opened.';
     });
   });
 </script>
