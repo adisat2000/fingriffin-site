@@ -21,6 +21,8 @@ const articles = defineCollection({
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
     readTime: z.string().optional(),
+    /** Shown at the top of the essay. Needs public/images/<name>.jpg and <name>-share.jpg (1200x630). */
+    image: z.object({ name: z.string(), alt: z.string() }).optional(),
     series: z.string().optional(),
   }),
 });

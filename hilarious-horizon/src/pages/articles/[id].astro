@@ -33,6 +33,7 @@ const formatDate = (date: Date) =>
   showProgress={true}
   type="article"
   publishedTime={article.data.date.toISOString()}
+  shareImage={article.data.image && `/images/${article.data.image.name}-share.jpg`}
   jsonLd={{
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -78,6 +79,17 @@ const formatDate = (date: Date) =>
         </details>
       )}
 
+      {article.data.image && (
+        <img
+          class="essay-image"
+          src={`/images/${article.data.image.name}.jpg`}
+          alt={article.data.image.alt}
+          width="1600"
+          height="740"
+          fetchpriority="high"
+        />
+      )}
+
       <div class="prose essay-content">
         <Content />
       </div>
@@ -112,6 +124,14 @@ const formatDate = (date: Date) =>
 </Layout>
 
 <style>
+  .essay-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 2rem;
+    border-radius: var(--radius-md);
+  }
+
   .essay-header {
     padding-block: clamp(2.5rem, 1.8rem + 2.5vw, 4rem) 2.25rem;
   }

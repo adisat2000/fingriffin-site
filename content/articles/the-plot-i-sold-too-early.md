@@ -5,6 +5,9 @@ date: 2026-12-29
 category: "Lessons"
 featured: true
 readTime: "2 min read"
+image:
+  name: two-plots
+  alt: "Two plots of land. One has a wall, a gate and a grown tree, with houses behind it. The other has an unfinished concrete frame and a blank billboard, with an airport far in the distance."
 ---
 
 For a few years, most of my real estate purchases happened for the same reason: a friend was buying something somewhere.
