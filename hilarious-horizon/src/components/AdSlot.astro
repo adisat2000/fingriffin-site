@@ -1,0 +1,39 @@
+---
+import { site, type AdPosition } from '../config/site';
+interface Props {
+  position: AdPosition;
+}
+const { client, slots } = site.adsense;
+const slot = slots[Astro.props.position];
+---
+
+{client && slot && (
+  <aside class="ad" aria-label="Advertisement">
+    <span class="ad-label">Advertisement</span>
+    <ins
+      class="adsbygoogle"
+      style="display:block"
+      data-ad-client={client}
+      data-ad-slot={slot}
+      data-ad-format="auto"
+      data-full-width-responsive="true"
+    />
+    <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </aside>
+)}
+
+<style>
+  /* Height is reserved so the page does not jump when the ad arrives. */
+  .ad {
+    margin-block: 2.5rem;
+    min-block-size: 17.5rem;
+    max-width: var(--measure);
+  }
+
+  .ad-label {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+    margin-bottom: 0.4rem;
+  }
+</style>

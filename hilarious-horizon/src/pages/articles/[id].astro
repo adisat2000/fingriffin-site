@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import NewsletterForm from '../../components/NewsletterForm.astro';
 
 export async function getStaticPaths() {
@@ -32,11 +33,20 @@ const formatDate = (date: Date) =>
   showProgress={true}
   type="article"
   publishedTime={article.data.date.toISOString()}
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: article.data.title,
+    description: article.data.description,
+    datePublished: article.data.date.toISOString(),
+    image: new URL('/images/og.png', Astro.site).href,
+    author: { '@type': 'Organization', name: 'Fingriffin', url: new URL('/about/', Astro.site).href },
+  }}
 >
   <article class="essay">
     <header class="essay-header">
       <div class="container-narrow">
-        <a href="/articles" class="back-link">
+        <a href="/articles/" class="back-link">
           <span aria-hidden="true">←</span> All essays
         </a>
 
@@ -72,16 +82,18 @@ const formatDate = (date: Date) =>
         <Content />
       </div>
 
+      <AdSlot position="essayEnd" />
+
       {(prevArticle || nextArticle) && (
         <nav class="essay-pager" aria-label="Adjacent essays">
           {prevArticle ? (
-            <a href={`/articles/${prevArticle.id}`} class="pager-link">
+            <a href={`/articles/${prevArticle.id}/`} class="pager-link">
               <span class="pager-label">← Previous</span>
               <span class="pager-title">{prevArticle.data.title}</span>
             </a>
           ) : <div />}
           {nextArticle ? (
-            <a href={`/articles/${nextArticle.id}`} class="pager-link pager-next">
+            <a href={`/articles/${nextArticle.id}/`} class="pager-link pager-next">
               <span class="pager-label">Next →</span>
               <span class="pager-title">{nextArticle.data.title}</span>
             </a>
@@ -91,7 +103,7 @@ const formatDate = (date: Date) =>
 
       <aside class="end-dispatch" aria-labelledby="end-nl-heading">
         <span class="eyebrow">Enjoyed this note?</span>
-        <h2 id="end-nl-heading">Get future Fingriffin essays by email</h2>
+        <h2 id="end-nl-heading">Follow new Fingriffin essays</h2>
         <p>Occasional, reflective essays on investing, entrepreneurship, and financial judgment.</p>
         <NewsletterForm idPrefix="essay-nl" compact={true} />
       </aside>

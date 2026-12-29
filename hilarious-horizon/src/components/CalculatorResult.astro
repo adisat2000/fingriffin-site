@@ -1,0 +1,118 @@
+---
+import type { Result } from '../data/calculators';
+interface Props {
+  result: Result;
+}
+const { result } = Astro.props;
+const top = Math.max(...result.bars.map((b) => b.amount), 1);
+---
+
+<div class="result" data-result>
+  <p class="result-label" data-label>{result.label}</p>
+  <output class="result-value" data-value>{result.value}</output>
+  <p class="result-sentence" data-sentence>{result.sentence}</p>
+  <ul class="bars" data-bars>
+    {result.bars.map((b) => (
+      <li>
+        <span class="bar-label">{b.label}</span>
+        <span class="bar-text tabular">{b.text}</span>
+        <span class="bar" style={`--w:${(b.amount / top) * 100}%`}></span>
+      </li>
+    ))}
+  </ul>
+  <dl data-rows>
+    {result.rows.map((r) => (
+      <div><dt>{r.label}</dt><dd class="tabular">{r.text}</dd></div>
+    ))}
+  </dl>
+</div>
+
+<style is:global>
+  .result {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+    background-color: var(--bg-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .result-label {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+
+  .result-value {
+    display: block;
+    margin-block: 0.15rem 0.6rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-3xl);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+  }
+
+  .result-sentence {
+    color: var(--ink-secondary);
+    min-height: 3.3em;
+  }
+
+  .bars {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .bars li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.3rem 1rem;
+    font-size: var(--text-sm);
+  }
+
+  .bar-text {
+    font-weight: 600;
+  }
+
+  .bar {
+    grid-column: 1 / -1;
+    height: 0.6rem;
+    width: var(--w);
+    min-width: 2px;
+    border-radius: 0 2px 2px 0;
+    background-color: var(--accent);
+    transition: width 240ms var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      transition: none;
+    }
+  }
+
+  .result dl {
+    margin: 1.5rem 0 0;
+    font-size: var(--text-sm);
+  }
+
+  .result dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.55rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .result dt {
+    color: var(--ink-secondary);
+  }
+
+  .result dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: end;
+  }
+</style>

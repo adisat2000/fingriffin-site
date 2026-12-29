@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { site } from '../config/site';
 import { editorialFramework, audienceList } from '../data/upcoming';
 ---
 
@@ -127,9 +128,14 @@ import { editorialFramework, audienceList } from '../data/upcoming';
         </p>
       </div>
 
+      <p class="money-note">
+        Some links and ads may pay for the site. <a href="/disclosure/">How this site makes money</a> lists what is switched on today.
+        {site.contactEmail && <> Questions or corrections: <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</>}
+      </p>
+
       <div class="about-cta">
-        <a href="/articles" class="btn btn-primary">Explore essays</a>
-        <a href="/newsletter" class="btn btn-secondary">Join the newsletter</a>
+        <a href="/articles/" class="btn btn-primary">Explore essays</a>
+        <a href="/newsletter/" class="btn btn-secondary">Join the newsletter</a>
       </div>
     </div>
   </section>
@@ -238,6 +244,11 @@ import { editorialFramework, audienceList } from '../data/upcoming';
   .structure-list p {
     color: var(--ink-secondary);
     font-size: var(--text-base);
+  }
+
+  .money-note {
+    margin-top: 1.5rem;
+    color: var(--ink-secondary);
   }
 
   .reader-list {

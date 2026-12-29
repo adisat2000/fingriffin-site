@@ -18,13 +18,13 @@ const formatDate = (date: Date) =>
 ---
 
 <Layout
-  title="Articles"
+  title="Essays"
   description="Essays and upcoming drafts on investing, entrepreneurship, business finance, and financial decision-making."
 >
   <section class="page-hero">
     <div class="container">
       <span class="eyebrow">Archive &amp; Pipeline</span>
-      <h1>Articles</h1>
+      <h1>Essays</h1>
       <p class="lead">
         Long-form notes on capital, risk, compounding, and judgment — combining first-hand
         experience with structured analysis.
@@ -83,7 +83,7 @@ const formatDate = (date: Date) =>
                   {article.data.readTime && <span class="read-time">{article.data.readTime}</span>}
                 </div>
                 <h3 class="row-title">
-                  <a href={`/articles/${article.id}`}>{article.data.title}</a>
+                  <a href={`/articles/${article.id}/`}>{article.data.title}</a>
                 </h3>
                 <p class="row-desc">{article.data.description}</p>
               </div>

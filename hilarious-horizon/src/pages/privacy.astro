@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../config/site';
+import { hasPaidLinks } from '../data/partners';
+const ads = Boolean(site.adsense.client);
+const newsletter = Boolean(site.newsletter.action);
+---
+
+<Layout title="Privacy" description="What Fingriffin stores about you, what it does not, and who else is involved.">
+  <section class="list-hero">
+    <div class="container-narrow"><h1>Privacy</h1></div>
+  </section>
+  <div class="container-narrow prose page-text">
+    <h2>What stays with you</h2>
+    <p>
+      Numbers you type into a calculator are worked out in your browser. They are never sent to
+      Fingriffin. If you pick the light or dark theme, your browser remembers that choice.
+    </p>
+
+    <h2>What the site records</h2>
+    <p>
+      There are no accounts. The company that hosts the site may keep standard server logs, such as IP
+      address, page and time, to keep it running and secure.
+    </p>
+
+    {newsletter && (
+      <>
+        <h2>Newsletter</h2>
+        <p>
+          If you subscribe, your email address goes to {site.newsletter.provider || 'the newsletter provider'},
+          which sends the newsletter. Every email has an unsubscribe link.
+        </p>
+      </>
+    )}
+
+    {ads && (
+      <>
+        <h2>Advertising</h2>
+        <p>
+          Google and its partners use cookies to serve ads based on your visits to this and other
+          sites. You can turn off personalised ads in <a href="https://adssettings.google.com/">Google’s ad settings</a>,
+          and read <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from sites that use its services</a>.
+        </p>
+      </>
+    )}
+
+    <h2>Links to other sites</h2>
+    <p>
+      {hasPaidLinks && 'Links marked “Paid link” tell the company that you came from Fingriffin, usually with a cookie. '}
+      Once you follow a link, the other site’s privacy policy applies. Comparison sites often ask for a
+      phone number, so read what you are agreeing to.
+    </p>
+
+    {site.contactEmail && (
+      <>
+        <h2>Questions</h2>
+        <p>Write to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> to ask about your data or have it removed.</p>
+      </>
+    )}
+  </div>
+</Layout>

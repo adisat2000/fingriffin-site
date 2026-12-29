@@ -9,9 +9,13 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --test src/lib/finance.test.ts"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/newsreader": "^6.0.2",
+    "@fontsource/ibm-plex-sans": "^6.0.1",
     "astro": "^6.4.6"
   }
 }
