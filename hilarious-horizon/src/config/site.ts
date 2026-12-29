@@ -3,7 +3,7 @@
 
 export const site = {
   /** Shown on the About page, in the footer and in the privacy policy. AdSense reviewers look for it. */
-  contactEmail: '',
+  contactEmail: 'hello@fingriffin.com',
 
   newsletter: {
     /**
