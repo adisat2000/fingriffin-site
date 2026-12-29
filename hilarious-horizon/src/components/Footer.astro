@@ -1,6 +1,7 @@
 ---
 import BrandMark from './BrandMark.astro';
 import { site } from '../config/site';
+import { hasPaidLinks } from '../data/partners';
 const year = new Date().getFullYear();
 ---
 
@@ -43,8 +44,10 @@ const year = new Date().getFullYear();
 
   <div class="container footer-bottom">
     <p class="footer-note">
-      © {year} Fingriffin. Written for reflection and education — not investment advice.
+      Views are personal and not sponsored. For education only, not investment advice.
+      {hasPaidLinks && <>Some links earn a commission and are marked “Paid link”.</>}
     </p>
+    <p class="footer-note">© {year} Fingriffin</p>
   </div>
 </footer>
 
