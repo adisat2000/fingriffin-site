@@ -1,0 +1,93 @@
+---
+import Layout from '../layouts/Layout.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
+---
+
+<Layout
+  title="Newsletter"
+  description="Receive occasional Fingriffin essays on investing, entrepreneurship, and financial decision-making — quiet, thoughtful, and free of market noise."
+>
+  <section class="page-hero">
+    <div class="container-narrow newsletter-shell">
+      <span class="eyebrow">Dispatches</span>
+      <h1>Quiet notes on money, capital, and long-term decisions.</h1>
+      <p class="lead">
+        No daily market wraps, no urgent trade alerts, no recycled headlines. Just occasional essays
+        written whenever a lesson or framework feels genuinely worth sharing.
+      </p>
+
+      <div class="form-card">
+        <NewsletterForm idPrefix="page-nl" />
+      </div>
+
+      <div class="expectations">
+        <h2>What to expect</h2>
+        <ul>
+          <li><strong>Slow cadence:</strong> Published when ready — typically once or twice a month.</li>
+          <li><strong>Evergreen focus:</strong> Frameworks, post-mortems, and structural thinking that stay useful across cycles.</li>
+          <li><strong>Also via RSS:</strong> Prefer a reader? Subscribe directly to the <a href="/rss.xml">RSS feed</a>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-hero {
+    padding-block: clamp(3rem, 2.2rem + 3.5vw, 5.5rem);
+  }
+
+  .newsletter-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .newsletter-shell h1 {
+    font-size: var(--text-3xl);
+    max-width: 18ch;
+  }
+
+  .lead {
+    font-size: var(--text-lg);
+    color: var(--ink-secondary);
+    max-width: 50ch;
+    line-height: 1.6;
+  }
+
+  .form-card {
+    margin-top: 1rem;
+    background-color: var(--bg-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    padding: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .expectations {
+    margin-top: 2.25rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .expectations h2 {
+    font-size: var(--text-xl);
+    margin-bottom: 1rem;
+  }
+
+  .expectations ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    color: var(--ink-secondary);
+    font-size: var(--text-base);
+  }
+
+  .expectations strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+</style>

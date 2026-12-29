@@ -1,39 +1,484 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
+import { upcomingEssays, editorialFramework, audienceList } from '../data/upcoming';
+
+const allArticles = (await getCollection('articles', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const featuredArticle = allArticles.find((a) => a.data.featured) ?? allArticles[0];
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
 
 <Layout title="Fingriffin">
-  <main style="max-width: 800px; margin: 0 auto; padding: 2rem;">
-    
-    <h1>Fingriffin</h1>
+  <!-- Editorial Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy reveal">
+        <span class="eyebrow">Personal Finance Journal</span>
+        <h1 class="hero-title">
+          Practical lessons on investing, entrepreneurship, and financial decision-making.
+        </h1>
+        <p class="hero-lead">
+          A quiet journal documenting what I have learned from investing, building businesses,
+          managing capital, and making financial mistakes along the way — built on frameworks,
+          not noise.
+        </p>
+        <div class="hero-actions">
+          <a href={featuredArticle ? `/articles/${featuredArticle.id}` : '/articles'} class="btn btn-primary">
+            Read the opening note
+          </a>
+          <a href="/articles" class="btn btn-secondary">
+            Browse essays
+          </a>
+        </div>
+      </div>
 
-    <p style="font-size: 1.2rem;">
-      Practical lessons on investing, entrepreneurship, and financial decision-making.
-    </p>
+      <figure class="hero-visual reveal reveal-delay-1">
+        <div class="art-plate">
+          <img
+            src="/images/hero-wing-compass.jpg"
+            alt="Ink and watercolor editorial illustration of a stylized griffin wing paired with a brass compass arc over ledger lines"
+            width="1200"
+            height="900"
+            fetchpriority="high"
+          />
+        </div>
+      </figure>
+    </div>
+  </section>
 
-    <p>
-      A journal documenting lessons learned from investing, building businesses,
-      managing capital, and making financial mistakes along the way.
-    </p>
+  <hr class="section-rule container" />
 
-    <hr />
+  <!-- Featured Essay -->
+  {featuredArticle && (
+    <section class="section-pad">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Start Here</span>
+            <h2>Featured Note</h2>
+          </div>
+          <a href="/articles" class="section-head-link">
+            All essays <span aria-hidden="true">→</span>
+          </a>
+        </div>
 
-    <h2>Coming Soon</h2>
+        <article class="featured-card">
+          <div class="featured-meta">
+            <span class="tag">{featuredArticle.data.category}</span>
+            <time class="tabular meta-text" datetime={featuredArticle.data.date.toISOString()}>
+              {formatDate(featuredArticle.data.date)}
+            </time>
+            {featuredArticle.data.readTime && (
+              <span class="meta-text">{featuredArticle.data.readTime}</span>
+            )}
+          </div>
 
-    <ul>
-      <li>The Biggest Financial Lesson I Learned After 20 Years Of Managing Money</li>
-      <li>Why Asset Allocation Matters More Than Fund Selection</li>
-      <li>The Biggest Money Mistakes I've Made</li>
-      <li>How I Make Large Financial Decisions</li>
-    </ul>
+          <h3 class="featured-title">
+            <a href={`/articles/${featuredArticle.id}`}>{featuredArticle.data.title}</a>
+          </h3>
 
-    <hr />
+          <p class="featured-desc">{featuredArticle.data.description}</p>
 
-    <nav>
-      <a href="/about">About</a>
-      &nbsp;|&nbsp;
-      <a href="/articles">Articles</a>
-    </nav>
+          <a href={`/articles/${featuredArticle.id}`} class="read-more">
+            Read essay <span aria-hidden="true">→</span>
+          </a>
+        </article>
+      </div>
+    </section>
+  )}
 
-  </main>
+  <!-- Upcoming Essays Ledger -->
+  <section class="section-pad ledger-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Working Notebook</span>
+          <h2>In the Pipeline</h2>
+        </div>
+        <a href="/articles" class="section-head-link">
+          View archive <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <ol class="essay-ledger">
+        {upcomingEssays.map((essay) => (
+          <li class="ledger-row">
+            <span class="ledger-num tabular" aria-hidden="true">{essay.number}</span>
+            <div class="ledger-body">
+              <div class="ledger-tags">
+                <span class="tag">{essay.category}</span>
+                <span class="tag tag-muted">{essay.status}</span>
+              </div>
+              <h3 class="ledger-title">{essay.title}</h3>
+              <p class="ledger-summary">{essay.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Five-Part Editorial Framework -->
+  <section class="section-pad">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Editorial Method</span>
+          <h2>How every essay is built</h2>
+        </div>
+        <a href="/about#guidelines" class="section-head-link">
+          Editorial guidelines <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <p class="framework-intro">
+        No clickbait. No stock tips. No market predictions. Every piece aims to combine honest
+        experience with structured reasoning so readers leave with something durable.
+      </p>
+
+      <ol class="framework-strip">
+        {editorialFramework.map((item) => (
+          <li class="framework-step">
+            <span class="step-num tabular">{item.step}</span>
+            <h3 class="step-name">{item.name}</h3>
+            <p class="step-desc">{item.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Audience & Quiet Newsletter Split -->
+  <section class="section-pad split-section">
+    <div class="container split-grid">
+      <div class="audience-block">
+        <span class="eyebrow">Who It's For</span>
+        <h2 class="split-heading">Written for people making real capital decisions</h2>
+        <ul class="audience-list">
+          {audienceList.map((item) => (
+            <li>
+              <strong>{item.label}</strong>
+              <span>{item.note}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <aside class="dispatch-card" aria-labelledby="home-newsletter-heading">
+        <span class="eyebrow">Dispatches</span>
+        <h2 id="home-newsletter-heading" class="split-heading">Read new essays when they're ready</h2>
+        <p class="dispatch-copy">
+          I write slowly and publish only when an observation is worth keeping. Leave your email if
+          you would like new notes sent quietly to your inbox.
+        </p>
+        <NewsletterForm idPrefix="home-nl" compact={true} />
+      </aside>
+    </div>
+  </section>
 </Layout>
+
+<style>
+  /* Hero */
+  .hero {
+    padding-block: clamp(2.75rem, 2rem + 3vw, 5.25rem) clamp(3rem, 2rem + 3.5vw, 5.5rem);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(2rem, 1.25rem + 3vw, 4.5rem);
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .hero-title {
+    font-size: var(--text-3xl);
+    line-height: 1.09;
+    letter-spacing: -0.025em;
+    max-width: 18ch;
+  }
+
+  .hero-lead {
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--ink-secondary);
+    max-width: 48ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+  }
+
+  .hero-visual {
+    margin: 0;
+  }
+
+  /* Featured Essay */
+  .featured-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    padding: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 58rem;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .featured-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.15rem;
+  }
+
+  .meta-text {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .featured-title {
+    font-size: clamp(1.7rem, 1.4rem + 1.2vw, 2.35rem);
+    line-height: 1.15;
+  }
+
+  .featured-title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .featured-title a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .featured-desc {
+    font-size: var(--text-lg);
+    color: var(--ink-secondary);
+    max-width: 58ch;
+    line-height: 1.6;
+  }
+
+  .read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    margin-top: 0.35rem;
+    align-self: flex-start;
+  }
+
+  .read-more:hover {
+    text-decoration: underline;
+  }
+
+  /* Upcoming Ledger */
+  .ledger-section {
+    background-color: var(--bg-elevated);
+    border-block: 1px solid var(--rule);
+  }
+
+  .essay-ledger {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 0.75rem 1.5rem;
+    padding-block: 1.65rem;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+
+  .ledger-row:first-child {
+    padding-top: 0.25rem;
+  }
+
+  .ledger-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0.25rem;
+  }
+
+  .ledger-num {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--brass);
+    line-height: 1.2;
+  }
+
+  .ledger-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .ledger-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .ledger-title {
+    font-size: var(--text-xl);
+    line-height: 1.25;
+  }
+
+  .ledger-summary {
+    font-size: var(--text-base);
+    color: var(--ink-secondary);
+    max-width: 62ch;
+    line-height: 1.6;
+  }
+
+  /* 5-Part Framework */
+  .framework-intro {
+    font-size: var(--text-lg);
+    color: var(--ink-secondary);
+    max-width: 58ch;
+    margin-bottom: 2.25rem;
+  }
+
+  .framework-strip {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+    gap: 1.75rem 1.5rem;
+  }
+
+  .framework-step {
+    padding-top: 1.15rem;
+    border-top: 2px solid var(--rule-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    transition: border-color 180ms var(--ease-out);
+  }
+
+  .framework-step:hover {
+    border-top-color: var(--brass);
+  }
+
+  .step-num {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--brass);
+  }
+
+  .step-name {
+    font-size: 1.2rem;
+    line-height: 1.25;
+  }
+
+  .step-desc {
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+    line-height: 1.55;
+  }
+
+  /* Audience & Newsletter Split */
+  .split-section {
+    border-top: 1px solid var(--rule);
+  }
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2.5rem clamp(2rem, 1rem + 3vw, 4.5rem);
+    align-items: start;
+  }
+
+  .split-heading {
+    font-size: var(--text-2xl);
+    margin-top: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .audience-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .audience-list li {
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .audience-list li:last-child {
+    border-bottom: 0;
+  }
+
+  .audience-list strong {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .audience-list span {
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .dispatch-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    padding: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .dispatch-copy {
+    font-size: var(--text-base);
+    color: var(--ink-secondary);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid,
+    .split-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-visual {
+      max-width: 30rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .ledger-row {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+  }
+</style>

@@ -1,0 +1,262 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import NewsletterForm from '../../components/NewsletterForm.astro';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles', ({ data }) => !data.draft);
+  return articles.map((article) => ({
+    params: { id: article.id },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content, headings } = await render(article);
+
+const allArticles = (await getCollection('articles', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const idx = allArticles.findIndex((a) => a.id === article.id);
+const prevArticle = idx < allArticles.length - 1 ? allArticles[idx + 1] : null;
+const nextArticle = idx > 0 ? allArticles[idx - 1] : null;
+
+const tocHeadings = headings.filter((h) => h.depth === 2);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+
+<Layout
+  title={article.data.title}
+  description={article.data.description}
+  showProgress={true}
+  type="article"
+  publishedTime={article.data.date.toISOString()}
+>
+  <article class="essay">
+    <header class="essay-header">
+      <div class="container-narrow">
+        <a href="/articles" class="back-link">
+          <span aria-hidden="true">←</span> All essays
+        </a>
+
+        <div class="essay-meta">
+          <span class="tag">{article.data.category}</span>
+          {article.data.series && <span class="tag tag-muted">{article.data.series}</span>}
+          <time class="tabular meta-detail" datetime={article.data.date.toISOString()}>
+            {formatDate(article.data.date)}
+          </time>
+          {article.data.readTime && <span class="meta-detail">{article.data.readTime}</span>}
+        </div>
+
+        <h1 class="essay-title">{article.data.title}</h1>
+        <p class="essay-subtitle">{article.data.description}</p>
+      </div>
+    </header>
+
+    <hr class="section-rule container-narrow" />
+
+    <div class="container-narrow essay-body-wrap">
+      {tocHeadings.length >= 3 && (
+        <details class="toc-box">
+          <summary>In this essay</summary>
+          <ol>
+            {tocHeadings.map((h) => (
+              <li><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ol>
+        </details>
+      )}
+
+      <div class="prose essay-content">
+        <Content />
+      </div>
+
+      {(prevArticle || nextArticle) && (
+        <nav class="essay-pager" aria-label="Adjacent essays">
+          {prevArticle ? (
+            <a href={`/articles/${prevArticle.id}`} class="pager-link">
+              <span class="pager-label">← Previous</span>
+              <span class="pager-title">{prevArticle.data.title}</span>
+            </a>
+          ) : <div />}
+          {nextArticle ? (
+            <a href={`/articles/${nextArticle.id}`} class="pager-link pager-next">
+              <span class="pager-label">Next →</span>
+              <span class="pager-title">{nextArticle.data.title}</span>
+            </a>
+          ) : <div />}
+        </nav>
+      )}
+
+      <aside class="end-dispatch" aria-labelledby="end-nl-heading">
+        <span class="eyebrow">Enjoyed this note?</span>
+        <h2 id="end-nl-heading">Get future Fingriffin essays by email</h2>
+        <p>Occasional, reflective essays on investing, entrepreneurship, and financial judgment.</p>
+        <NewsletterForm idPrefix="essay-nl" compact={true} />
+      </aside>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .essay-header {
+    padding-block: clamp(2.5rem, 1.8rem + 2.5vw, 4rem) 2.25rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-decoration: none;
+    margin-bottom: 1.75rem;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .essay-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .meta-detail {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .essay-title {
+    font-size: clamp(2rem, 1.55rem + 2vw, 3.1rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    margin-bottom: 1rem;
+  }
+
+  .essay-subtitle {
+    font-family: var(--font-serif);
+    font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+    max-width: 56ch;
+  }
+
+  .essay-body-wrap {
+    padding-block: 2.5rem 2rem;
+  }
+
+  .toc-box {
+    margin-bottom: 2.25rem;
+    padding: 1rem 1.25rem;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    max-width: var(--measure);
+  }
+
+  .toc-box summary {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--brass);
+    cursor: pointer;
+    list-style-position: inside;
+  }
+
+  .toc-box ol {
+    margin: 0.85rem 0 0;
+    padding-inline-start: 1.35rem;
+    font-size: var(--text-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .toc-box a {
+    color: var(--ink-secondary);
+    text-decoration: none;
+  }
+
+  .toc-box a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .essay-pager {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    text-decoration: none;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-card);
+  }
+
+  .pager-next {
+    text-align: end;
+  }
+
+  .pager-label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+
+  .pager-title {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    color: var(--ink);
+  }
+
+  .end-dispatch {
+    margin-top: 3.5rem;
+    padding: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem);
+    background-color: var(--bg-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .end-dispatch h2 {
+    font-size: var(--text-xl);
+    margin-top: 0.35rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .end-dispatch p {
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+    margin-bottom: 1.25rem;
+  }
+
+  @media (max-width: 600px) {
+    .essay-pager {
+      grid-template-columns: 1fr;
+    }
+
+    .pager-next {
+      text-align: start;
+    }
+  }
+</style>

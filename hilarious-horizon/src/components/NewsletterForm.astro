@@ -1,0 +1,218 @@
+---
+interface Props {
+  idPrefix?: string;
+  compact?: boolean;
+}
+
+const { idPrefix = 'nl', compact = false } = Astro.props;
+const inputId = `${idPrefix}-email`;
+const hintId = `${idPrefix}-hint`;
+const errorId = `${idPrefix}-error`;
+const statusId = `${idPrefix}-status`;
+---
+
+<form class={`newsletter-form ${compact ? 'is-compact' : ''}`} data-newsletter-form novalidate>
+  <div class="field newsletter-field">
+    <label for={inputId}>Email address</label>
+    <span id={hintId} class="field-hint">Occasional essays only — no spam, no market alerts.</span>
+    <div class="input-row">
+      <input
+        type="email"
+        id={inputId}
+        name="email"
+        required
+        autocomplete="email"
+        placeholder="you@example.com"
+        class="field-input"
+        aria-describedby={hintId}
+        data-error={errorId}
+        aria-invalid="false"
+      />
+      <button type="submit" class="btn btn-primary submit-btn">
+        Subscribe
+      </button>
+    </div>
+    <div id={errorId} class="error-msg">
+      <span role="img" aria-label="Error">!</span>
+      <span>Enter an email address in the format you@example.com.</span>
+    </div>
+  </div>
+  <p id={statusId} class="newsletter-status" role="status" aria-live="polite" hidden></p>
+</form>
+
+<style>
+  .newsletter-form {
+    max-width: 34rem;
+  }
+
+  .newsletter-form.is-compact {
+    max-width: 32rem;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 0.65rem;
+    align-items: stretch;
+  }
+
+  .input-row .field-input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .submit-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .error-msg [role='img'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 999px;
+    background-color: var(--error);
+    color: var(--bg-card);
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .newsletter-status {
+    margin-top: 0.85rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--success-bg);
+    border: 1px solid var(--success);
+    color: var(--ink);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 480px) {
+    .input-row {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<script>
+  // Accessible post-interaction validation & ARIA sync per Modern Web Guidance
+  const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+  const flagged = new WeakSet<Element>();
+  const announced = new WeakSet<Element>();
+
+  let announcer = document.getElementById('form-aria-announcer');
+  if (!announcer) {
+    announcer = document.createElement('div');
+    announcer.id = 'form-aria-announcer';
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.classList.add('visually-hidden');
+    document.body.append(announcer);
+  }
+  let announceTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const linkError = (el: HTMLInputElement, shown: boolean) => {
+    const errorId = el.dataset.error;
+    if (!errorId) return;
+    const ids = (el.getAttribute('aria-describedby') || '')
+      .split(/\s+/)
+      .filter((id) => id && id !== errorId);
+    if (shown) ids.push(errorId);
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+    else el.removeAttribute('aria-describedby');
+  };
+
+  const announceError = (el: HTMLInputElement) => {
+    const errorId = el.dataset.error;
+    const errorEl = errorId ? document.getElementById(errorId) : null;
+    if (!errorEl || !announcer) return;
+    clearTimeout(announceTimer);
+    announcer.textContent = '';
+    const msg = errorEl.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    announceTimer = setTimeout(() => {
+      if (announcer) announcer.textContent = msg;
+    }, 400);
+  };
+
+  document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((form) => {
+    const input = form.querySelector<HTMLInputElement>('input[type="email"]');
+    const status = form.querySelector<HTMLElement>('.newsletter-status');
+    if (!input || !status) return;
+
+    const dirty = { touched: false, blurred: false, submitted: false };
+
+    const field = input.closest<HTMLElement>('.field');
+
+    const updateState = (announce = false) => {
+      const invalid = supportsUserInvalid
+        ? (input.matches(':user-invalid') || (dirty.submitted && !input.validity.valid))
+        : (dirty.blurred && !input.validity.valid);
+
+      field?.classList.toggle('has-error', invalid);
+
+      if (!supportsUserInvalid && dirty.blurred) {
+        input.classList.toggle('user-invalid-fallback', !input.validity.valid);
+        input.classList.toggle('user-valid-fallback', input.validity.valid);
+      } else if (dirty.submitted) {
+        input.classList.toggle('user-invalid-fallback', !input.validity.valid);
+      }
+
+      if (invalid) {
+        if (announce && !announced.has(input)) {
+          announceError(input);
+          announced.add(input);
+        }
+        input.setAttribute('aria-invalid', 'true');
+        linkError(input, true);
+        flagged.add(input);
+      } else if (flagged.has(input) || input.getAttribute('aria-invalid') !== 'true') {
+        input.setAttribute('aria-invalid', 'false');
+        linkError(input, false);
+        flagged.delete(input);
+        announced.delete(input);
+        input.classList.remove('user-invalid-fallback');
+      }
+    };
+
+    input.addEventListener('blur', () => {
+      dirty.blurred = true;
+      updateState(true);
+    });
+
+    input.addEventListener('input', () => {
+      dirty.touched = true;
+      status.hidden = true;
+      if (dirty.blurred || dirty.submitted || input.hasAttribute('aria-invalid')) {
+        updateState(false);
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      dirty.touched = true;
+      dirty.blurred = true;
+      dirty.submitted = true;
+
+      if (!input.validity.valid) {
+        updateState(false);
+        announced.add(input);
+        input.focus();
+        return;
+      }
+
+      const email = input.value.trim();
+      status.hidden = false;
+      status.textContent = `Thanks — ${email} is noted for this local preview. Connect a provider like Buttondown or Substack in NewsletterForm.astro when you launch to collect live signups.`;
+      form.reset();
+      dirty.touched = false;
+      dirty.blurred = false;
+      dirty.submitted = false;
+      field?.classList.remove('has-error');
+      input.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+      input.setAttribute('aria-invalid', 'false');
+      linkError(input, false);
+    });
+  });
+</script>

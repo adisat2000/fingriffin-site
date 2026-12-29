@@ -1,30 +1,300 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { editorialFramework, audienceList } from '../data/upcoming';
 ---
 
-<Layout title="About Fingriffin">
-  <main style="max-width: 800px; margin: 0 auto; padding: 2rem;">
-    
-    <h1>About Fingriffin</h1>
+<Layout
+  title="About"
+  description="The purpose, audience, and editorial principles behind Fingriffin — practical lessons on investing, entrepreneurship, and financial decision-making."
+>
+  <section class="page-hero">
+    <div class="container about-hero-grid">
+      <div class="about-hero-copy">
+        <span class="eyebrow">About the Journal</span>
+        <h1>A personal space for honest financial reflection.</h1>
+        <p class="lead">
+          Fingriffin is a journal about investing, entrepreneurship, business finance, and financial
+          decision-making — built slowly from real experience rather than daily commentary.
+        </p>
+      </div>
 
-    <p>
-      Fingriffin is a journal about investing, entrepreneurship,
-      business finance, and financial decision-making.
-    </p>
+      <figure class="about-visual">
+        <div class="art-plate">
+          <img
+            src="/images/study-journal.jpg"
+            alt="Minimalist editorial ink illustration of an open notebook, fountain pen, brass paperweight, and olive sprig"
+            width="1200"
+            height="800"
+          />
+        </div>
+      </figure>
+    </div>
+  </section>
 
-    <p>
-      The goal is not to provide stock tips or market predictions.
-      Instead, Fingriffin focuses on frameworks, lessons, and
-      observations gathered from years of investing, managing
-      capital, building businesses, and learning from mistakes.
-    </p>
+  <hr class="section-rule container" />
 
-    <p>
-      Every article combines experience, analysis, and practical
-      takeaways that readers can apply to their own financial lives.
-    </p>
+  <section class="section-pad">
+    <div class="container-narrow prose">
+      <p>
+        The goal is not to provide stock tips or market predictions. Instead, Fingriffin focuses on
+        <strong>frameworks, lessons, and observations</strong> gathered from years of investing,
+        managing capital, building businesses, and learning from mistakes.
+      </p>
+      <p>
+        Every article aims to combine lived experience, calm analysis, and practical takeaways that
+        readers can apply to their own financial lives — regardless of what headlines are doing
+        this week.
+      </p>
 
-    <a href="/">← Home</a>
+      <h2 id="guidelines">Editorial Guidelines</h2>
+      <p>
+        To keep this space consistently grounded and worth reading years after an essay is
+        published, every piece tries to respect a clear set of principles:
+      </p>
+    </div>
 
-  </main>
+    <div class="container principles-grid">
+      <div class="principle-panel">
+        <span class="eyebrow">What you will find</span>
+        <ul>
+          <li>Analytical, story-driven, and practical essays</li>
+          <li>Honest and reflective post-mortems on decisions and mistakes</li>
+          <li>Evidence-based reasoning geared toward the long term</li>
+          <li>Reusable frameworks for capital allocation and risk</li>
+        </ul>
+      </div>
+
+      <div class="principle-panel">
+        <span class="eyebrow">What I avoid</span>
+        <ul>
+          <li>Clickbait or sensational headlines</li>
+          <li>Hot stock tips or short-term trades</li>
+          <li>Confident predictions about market timing</li>
+          <li>Noise disguised as urgency</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad alt-band">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Essay Structure</span>
+          <h2>The five-part Fingriffin format</h2>
+        </div>
+      </div>
+
+      <ol class="structure-list">
+        {editorialFramework.map((item) => (
+          <li>
+            <span class="step-num tabular">{item.step}</span>
+            <div>
+              <h3>{item.name}</h3>
+              <p>{item.description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section-pad">
+    <div class="container-narrow">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Readership</span>
+          <h2>Who I write for</h2>
+        </div>
+      </div>
+
+      <ul class="reader-list">
+        {audienceList.map((a) => (
+          <li>
+            <strong>{a.label}</strong>
+            <span>{a.note}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div class="disclaimer-box" id="disclaimer">
+        <span class="eyebrow">Note on Advice</span>
+        <p>
+          Everything published on Fingriffin reflects personal experiences, frameworks, and
+          observations for educational and reflective purposes only. Nothing here is personalized
+          investment, tax, or legal advice. Always consider your own circumstances and consult a
+          qualified advisor before making major financial decisions.
+        </p>
+      </div>
+
+      <div class="about-cta">
+        <a href="/articles" class="btn btn-primary">Explore essays</a>
+        <a href="/newsletter" class="btn btn-secondary">Join the newsletter</a>
+      </div>
+    </div>
+  </section>
 </Layout>
+
+<style>
+  .page-hero {
+    padding-block: clamp(2.75rem, 2rem + 3vw, 4.75rem);
+  }
+
+  .about-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(2rem, 1.25rem + 3vw, 4rem);
+  }
+
+  .about-hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .about-hero-copy h1 {
+    font-size: var(--text-3xl);
+    max-width: 16ch;
+  }
+
+  .lead {
+    font-size: var(--text-lg);
+    color: var(--ink-secondary);
+    max-width: 46ch;
+    line-height: 1.6;
+  }
+
+  .about-visual {
+    margin: 0;
+  }
+
+  .principles-grid {
+    margin-top: 2rem;
+    max-width: 52rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .principle-panel {
+    background-color: var(--bg-card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    padding: 1.65rem;
+  }
+
+  .principle-panel ul {
+    margin: 0.9rem 0 0;
+    padding-inline-start: 1.2rem;
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.65;
+  }
+
+  .principle-panel li + li {
+    margin-top: 0.45rem;
+  }
+
+  .alt-band {
+    background-color: var(--bg-elevated);
+    border-block: 1px solid var(--rule);
+  }
+
+  .structure-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    max-width: 56rem;
+  }
+
+  .structure-list li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+
+  .structure-list li:last-child {
+    border-bottom: 0;
+  }
+
+  .step-num {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    color: var(--brass);
+    line-height: 1.2;
+  }
+
+  .structure-list h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .structure-list p {
+    color: var(--ink-secondary);
+    font-size: var(--text-base);
+  }
+
+  .reader-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .reader-list li {
+    padding-block: 0.95rem;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .reader-list strong {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 500;
+  }
+
+  .reader-list span {
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .disclaimer-box {
+    margin-top: 3rem;
+    padding: 1.5rem 1.75rem;
+    border-left: 3px solid var(--brass);
+    background-color: var(--bg-elevated);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .disclaimer-box p {
+    margin-top: 0.5rem;
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+
+  .about-cta {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 800px) {
+    .about-hero-grid,
+    .principles-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .about-visual {
+      max-width: 28rem;
+    }
+  }
+</style>

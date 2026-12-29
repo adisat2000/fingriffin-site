@@ -1,0 +1,373 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { upcomingEssays } from '../../data/upcoming';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const categories = Array.from(
+  new Set([
+    ...articles.map((a) => a.data.category),
+    ...upcomingEssays.map((e) => e.category),
+  ])
+);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+
+<Layout
+  title="Articles"
+  description="Essays and upcoming drafts on investing, entrepreneurship, business finance, and financial decision-making."
+>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Archive &amp; Pipeline</span>
+      <h1>Articles</h1>
+      <p class="lead">
+        Long-form notes on capital, risk, compounding, and judgment — combining first-hand
+        experience with structured analysis.
+      </p>
+
+      <div class="filter-bar" role="region" aria-label="Filter articles">
+        <div class="category-chips" role="group" aria-label="Filter by topic">
+          <button type="button" class="chip is-active" data-filter="All" aria-pressed="true">
+            All
+          </button>
+          {categories.map((cat) => (
+            <button type="button" class="chip" data-filter={cat} aria-pressed="false">
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <div class="search-wrap">
+          <label for="article-search" class="visually-hidden">Search essays</label>
+          <input
+            type="search"
+            id="article-search"
+            class="field-input search-input"
+            placeholder="Search titles or topics..."
+            autocomplete="off"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule container" />
+
+  <section class="section-pad">
+    <div class="container archive-stack">
+      <!-- Published essays -->
+      <div class="archive-group">
+        <div class="group-header">
+          <h2>Published</h2>
+          <span class="count-badge tabular" id="published-count">{articles.length}</span>
+        </div>
+
+        <ul class="article-list" id="published-list">
+          {articles.map((article) => (
+            <li
+              class="article-row"
+              data-category={article.data.category}
+              data-search={`${article.data.title} ${article.data.description} ${article.data.category}`.toLowerCase()}
+            >
+              <time class="row-date tabular" datetime={article.data.date.toISOString()}>
+                {formatDate(article.data.date)}
+              </time>
+              <div class="row-content">
+                <div class="row-meta">
+                  <span class="tag">{article.data.category}</span>
+                  {article.data.readTime && <span class="read-time">{article.data.readTime}</span>}
+                </div>
+                <h3 class="row-title">
+                  <a href={`/articles/${article.id}`}>{article.data.title}</a>
+                </h3>
+                <p class="row-desc">{article.data.description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="empty-msg" id="published-empty" hidden>No published essays match your filter.</p>
+      </div>
+
+      <!-- Upcoming drafts pipeline -->
+      <div class="archive-group">
+        <div class="group-header">
+          <h2>Coming Soon</h2>
+          <span class="count-badge tabular" id="upcoming-count">{upcomingEssays.length}</span>
+        </div>
+
+        <ul class="article-list" id="upcoming-list">
+          {upcomingEssays.map((essay) => (
+            <li
+              class="article-row is-upcoming"
+              data-category={essay.category}
+              data-search={`${essay.title} ${essay.summary} ${essay.category} ${essay.status}`.toLowerCase()}
+            >
+              <span class="row-date tabular">{essay.number}</span>
+              <div class="row-content">
+                <div class="row-meta">
+                  <span class="tag">{essay.category}</span>
+                  <span class="tag tag-muted">{essay.status}</span>
+                </div>
+                <h3 class="row-title">{essay.title}</h3>
+                <p class="row-desc">{essay.summary}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="empty-msg" id="upcoming-empty" hidden>No upcoming essays match your filter.</p>
+      </div>
+
+      <p class="filter-announcement visually-hidden" aria-live="polite" id="filter-status"></p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-hero {
+    padding-block: clamp(2.75rem, 2rem + 3vw, 4.25rem) 2.25rem;
+  }
+
+  .page-hero h1 {
+    font-size: var(--text-3xl);
+    margin-top: 0.4rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .lead {
+    font-size: var(--text-lg);
+    color: var(--ink-secondary);
+    max-width: 54ch;
+  }
+
+  .filter-bar {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+  }
+
+  .category-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    min-block-size: 2.25rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    background-color: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
+  }
+
+  .chip:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .chip.is-active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .search-wrap {
+    flex: 0 1 18rem;
+    min-width: 14rem;
+  }
+
+  .search-input {
+    min-block-size: 2.4rem;
+    padding-block: 0.45rem;
+    font-size: var(--text-sm);
+  }
+
+  .archive-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3.75rem;
+  }
+
+  .group-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .group-header h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .count-badge {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--brass);
+  }
+
+  .article-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .article-row {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 0.5rem 2rem;
+    padding-block: 1.6rem;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+
+  .article-row[hidden] {
+    display: none;
+  }
+
+  .row-date {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    padding-top: 0.2rem;
+  }
+
+  .is-upcoming .row-date {
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    color: var(--brass);
+    padding-top: 0;
+  }
+
+  .row-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+  }
+
+  .read-time {
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  .row-title {
+    font-size: var(--text-xl);
+    line-height: 1.25;
+  }
+
+  .row-title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .row-title a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .row-desc {
+    font-size: var(--text-base);
+    color: var(--ink-secondary);
+    max-width: 62ch;
+    line-height: 1.6;
+  }
+
+  .empty-msg {
+    padding-block: 1.5rem;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  @media (max-width: 680px) {
+    .article-row {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+
+    .search-wrap {
+      flex: 1 1 100%;
+    }
+  }
+</style>
+
+<script>
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chip'));
+  const searchInput = document.getElementById('article-search') as HTMLInputElement | null;
+  const pubRows = Array.from(document.querySelectorAll<HTMLLIElement>('#published-list .article-row'));
+  const upRows = Array.from(document.querySelectorAll<HTMLLIElement>('#upcoming-list .article-row'));
+  const pubCount = document.getElementById('published-count');
+  const upCount = document.getElementById('upcoming-count');
+  const pubEmpty = document.getElementById('published-empty');
+  const upEmpty = document.getElementById('upcoming-empty');
+  const filterStatus = document.getElementById('filter-status');
+
+  let activeCategory = 'All';
+
+  const applyFilters = () => {
+    const query = (searchInput?.value ?? '').trim().toLowerCase();
+
+    const filterList = (rows: HTMLLIElement[]) => {
+      let visible = 0;
+      for (const row of rows) {
+        const cat = row.dataset.category ?? '';
+        const text = row.dataset.search ?? '';
+        const matchesCat = activeCategory === 'All' || cat === activeCategory;
+        const matchesQuery = !query || text.includes(query);
+        const show = matchesCat && matchesQuery;
+        row.hidden = !show;
+        if (show) visible++;
+      }
+      return visible;
+    };
+
+    const pubVisible = filterList(pubRows);
+    const upVisible = filterList(upRows);
+
+    if (pubCount) pubCount.textContent = String(pubVisible);
+    if (upCount) upCount.textContent = String(upVisible);
+    if (pubEmpty) pubEmpty.hidden = pubVisible > 0;
+    if (upEmpty) upEmpty.hidden = upVisible > 0;
+    if (filterStatus) {
+      filterStatus.textContent = `Showing ${pubVisible} published and ${upVisible} upcoming articles.`;
+    }
+  };
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      activeCategory = chip.dataset.filter ?? 'All';
+      chips.forEach((c) => {
+        const isSelected = c === chip;
+        c.classList.toggle('is-active', isSelected);
+        c.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      });
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilters);
+</script>
