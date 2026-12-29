@@ -3,7 +3,7 @@ title: "Why Fingriffin Exists"
 description: "An opening note on why this journal focuses on frameworks, honest reflection, and practical lessons rather than stock tips or market predictions."
 date: 2026-06-12
 category: "Lessons"
-featured: true
+featured: false
 readTime: "3 min read"
 series: "Start Here"
 ---
