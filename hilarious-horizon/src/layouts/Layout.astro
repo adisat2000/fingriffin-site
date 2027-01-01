@@ -64,6 +64,8 @@ const pageTitle = title === 'Fingriffin' ? 'Fingriffin — Practical Lessons on 
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonicalURL} />
+    {/* Proves ownership to Google Search Console. Removing it ends access to the search reports. */}
+    <meta name="google-site-verification" content="st7l9tnw_CF7X88KVRfWKQ7QsMYP2BV3JRARph1bX3o" />
     <meta property="og:site_name" content="Fingriffin" />
     <meta property="og:image" content={new URL(shareImage, canonicalURL)} />
     <meta property="og:image:width" content="1200" />
